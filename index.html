@@ -279,8 +279,17 @@ const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],fxRaf=0;
 const CC=['#c8102e','#f4b400','#0b5a43','#22408f','#ff8fa3','#fff'];
 function sizeFx(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',sizeFx);sizeFx();
-function confetti(k=140){if(reduce)return;for(let i=0;i<k;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,y:innerHeight*.4,vx:(Math.random()-.5)*16,vy:-Math.random()*16-5,w:Math.random()*8+5,h:Math.random()*5+4,c:CC[rnd(CC.length)],a:Math.random()*6,va:(Math.random()-.5)*.35});if(!fxRaf)fxRaf=requestAnimationFrame(fx)}
-function fx(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+40);for(const p of parts){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()}fxRaf=parts.length?requestAnimationFrame(fx):0}
+function startFx(){if(!fxRaf)fxRaf=requestAnimationFrame(fx)}
+function confetti(k=140,x0=innerWidth/2,y0=innerHeight*.4,sp=.5){if(reduce)return;for(let i=0;i<k;i++)parts.push({x:x0+(Math.random()-.5)*innerWidth*sp,y:y0,vx:(Math.random()-.5)*16,vy:-Math.random()*16-5,w:Math.random()*8+5,h:Math.random()*5+4,c:CC[rnd(CC.length)],a:Math.random()*6,va:(Math.random()-.5)*.35,g:.35});startFx()}
+function coinP(x,y,vx,vy,g){parts.push({coin:1,x,y,vx,vy,g,r:11+Math.random()*11,a:Math.random()*6,va:.08+Math.random()*.2})}
+function coinRain(n=110){if(reduce)return;for(let i=0;i<n;i++)setTimeout(()=>{coinP(Math.random()*innerWidth,-30,(Math.random()-.5)*2,2+Math.random()*4,.12);startFx()},Math.random()*2600)}
+const boom=()=>{tone(70,.45,'sine',.35);tone(140,.18,'square',.05);tone(1800,.08,'triangle',.05,.04)};
+function coinBurst(times=7){if(reduce)return;for(let b=0;b<times;b++)setTimeout(()=>{const x=innerWidth*(.12+Math.random()*.76),y=innerHeight*(.18+Math.random()*.45);for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2,s=5+Math.random()*11;coinP(x,y,Math.cos(a)*s,Math.sin(a)*s-4,.3)}confetti(50,x,y,.04);boom();startFx()},b*360+Math.random()*120)}
+function fx(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+40);
+  for(const p of parts){p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;
+    if(p.coin){const sx=Math.abs(Math.cos(p.a))*p.r+1;cx.beginPath();cx.ellipse(p.x,p.y,sx,p.r,0,0,7);cx.fillStyle='#e0a000';cx.fill();cx.lineWidth=2;cx.strokeStyle='#8a5a00';cx.stroke();cx.beginPath();cx.ellipse(p.x,p.y,sx*.68,p.r*.68,0,0,7);cx.fillStyle='#ffd65a';cx.fill();continue}
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()}
+  fxRaf=parts.length?requestAnimationFrame(fx):0}
 
 /* ---------- modal ---------- */
 const modal=$('#modal');
@@ -446,7 +455,8 @@ const cw=Wheel($('#c-wheel'),{
   onStop:(s)=>{const v=Math.min(s.value,co.stock);co.stock-=v;co.hist.unshift(v);co.hist=co.hist.slice(0,30);coSave();
     cRes.className='res big';cRes.textContent=s.value===10?`대박! ${v}개!`:`${v}개!`;
     cCoins.innerHTML=Array.from({length:v},(_,i)=>`<span class="coin" style="animation-delay:${i*.09}s">C</span>`).join('');
-    if(s.value>=10){jackpot();confetti(260)}else if(s.value>=5){fanfare();confetti(90)}else fanfare();
+    const lv={1:60,2:110,3:170,5:240,10:380}[s.value]||80;
+    if(s.value>=10){jackpot();confetti(lv);coinBurst()}else if(s.value>=5){jackpot();confetti(lv);coinRain()}else{fanfare();confetti(lv)}
     cHint.textContent=v<s.value?`초콜릿이 ${v}개밖에 안 남았어요`:'다음 친구 차례!';cStock()}
 });
 function cStock(){$('#c-stock').textContent=co.stock;$('#c-stock-in').value=co.stock;$('#c-hist').innerHTML=co.hist.length?co.hist.map(v=>`<span>${v}</span>`).join(''):'<span class="small">아직 없어요</span>'}
