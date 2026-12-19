@@ -136,6 +136,16 @@ th{font-weight:400;color:var(--mute);font-size:15px}
 .verse .ref{font-family:var(--disp);font-size:24px;color:var(--blue);margin-bottom:14px}
 .verse .txt{font-size:clamp(22px,3.6vw,32px);line-height:1.6;word-break:keep-all}
 
+.song-start{position:relative;display:block;width:min(100%,860px);margin:0 auto;padding:0;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.song-start img{width:100%;height:100%;object-fit:cover;opacity:.75;display:block}
+.song-start .pl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-size:clamp(22px,4vw,32px)}
+.song-start .pl svg{width:clamp(70px,12vw,110px);transition:transform .2s}
+.song-start:hover .pl svg{transform:scale(1.1)}
+#player{position:fixed;inset:0;background:#000;z-index:80}
+#player[hidden]{display:none}
+#p-frame,#p-frame iframe{width:100%;height:100%;border:0;display:block}
+#p-close{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.18);color:#fff;font-size:18px;min-height:44px;opacity:.6}
+#p-close:hover,#p-close:focus-visible{opacity:1}
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(10,6,4,.62);display:grid;place-items:center;padding:16px;z-index:50}
 #modal[hidden]{display:none}
@@ -174,6 +184,11 @@ th{font-weight:400;color:var(--mute);font-size:15px}
       <div><h2>초코코인</h2><p>돌림판을 손으로 휙! 나온 숫자만큼 코인 초콜릿을 받아요</p></div>
       <svg viewBox="0 0 200 90" aria-hidden="true"><g stroke="#b07800" stroke-width="4"><circle cx="60" cy="50" r="30" fill="#ffd24a"/><circle cx="110" cy="40" r="30" fill="#ffe28a"/><circle cx="155" cy="55" r="28" fill="#ffd24a"/></g><text x="110" y="52" font-family="Jua" font-size="32" text-anchor="middle" fill="#8a5a00">10</text></svg>
       <span class="play">시작하기</span>
+    </a>
+    <a class="card" href="#song" style="--c:#5b8c3a">
+      <div><h2>축복송</h2><p>축복의 통로 — 다 함께 부르며 서로 축복해요</p></div>
+      <svg viewBox="0 0 200 90" aria-hidden="true"><g fill="#fff"><circle cx="70" cy="68" r="13"/><circle cx="130" cy="58" r="13"/><path d="M79 68 V18 L139 8 V58 h-6 V20 L85 28 V68Z"/></g><path d="M0 86 Q50 74 100 84 T200 82 V90 H0Z" fill="#9bc46b"/></svg>
+      <span class="play">노래 틀기</span>
     </a>
     <a class="card" href="#verse" style="--c:var(--blue)">
       <div><h2>말씀 뽑기</h2><p>카드 한 장을 골라 오늘 내게 주시는 성경 말씀을 받아요</p></div>
@@ -237,6 +252,19 @@ th{font-weight:400;color:var(--mute);font-size:15px}
     </div>
   </div>
 </section>
+
+<!-- SONG -->
+<section class="view" id="v-song">
+  <div class="vh" style="--c:#5b8c3a"><div class="wrap"><a href="#">← 처음으로</a><h2>축복송</h2><p>축복의 통로</p></div></div>
+  <div class="stage" style="text-align:center">
+    <button type="button" class="song-start" id="s-play" aria-label="축복송 전체화면으로 재생">
+      <img src="https://i.ytimg.com/vi/nL6fSiWjvY0/hqdefault.jpg" alt="">
+      <span class="pl"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="30" fill="#c8102e"/><path d="M24 18 L44 30 L24 42Z" fill="#fff"/></svg>전체화면으로 재생</span>
+    </button>
+    <p class="small" style="margin-top:14px">재생이 안 되면 <a href="https://youtu.be/nL6fSiWjvY0" target="_blank" rel="noopener">YouTube에서 열기</a></p>
+  </div>
+</section>
+<div id="player" hidden><div id="p-frame"></div><button type="button" id="p-close" aria-label="닫기">닫기 ✕</button></div>
 
 <!-- VERSE -->
 <section class="view" id="v-verse">
@@ -340,7 +368,7 @@ function Wheel(host,o){
 }
 
 /* ---------- router ---------- */
-const views=['home','anabada','gift','coin','verse'];
+const views=['home','anabada','gift','coin','verse','song'];
 function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'home';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));closeModal();scrollTo(0,0)}
 addEventListener('hashchange',route);
 
@@ -521,6 +549,22 @@ $('#v-deck').addEventListener('click',async e=>{const c=e.target.closest('.vc');
   await sleep(reduce?0:650);vShow(i)});
 $('#v-shuffle').addEventListener('click',()=>{tick();vDeal()});
 vDeal();
+
+/* ---------- 축복송 ---------- */
+const player=$('#player');
+function songOpen(){
+  $('#p-frame').innerHTML='<iframe src="https://www.youtube.com/embed/nL6fSiWjvY0?autoplay=1&rel=0&playsinline=0&modestbranding=1" title="축복의 통로" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+  player.hidden=false;
+  const fs=player.requestFullscreen||player.webkitRequestFullscreen;
+  if(fs){try{const r=fs.call(player);r&&r.catch&&r.catch(()=>{})}catch(e){}}
+}
+function songClose(){player.hidden=true;$('#p-frame').innerHTML='';const ex=document.exitFullscreen||document.webkitExitFullscreen;if((document.fullscreenElement||document.webkitFullscreenElement)&&ex)ex.call(document)}
+$('#s-play').addEventListener('click',songOpen);
+$('#p-close').addEventListener('click',songClose);
+const fsc=()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&!player.hidden)songClose()};
+document.addEventListener('fullscreenchange',fsc);document.addEventListener('webkitfullscreenchange',fsc);
+addEventListener('hashchange',()=>{if(!player.hidden)songClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!player.hidden)songClose()});
 
 route();
 }
