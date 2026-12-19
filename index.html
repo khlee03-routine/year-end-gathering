@@ -380,8 +380,9 @@ function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'hom
 addEventListener('hashchange',route);
 
 /* ---------- 아나바다 ---------- */
-const AK='party.anabada.v3';
-let an=load(AK)||{names:Array.from({length:6},(_,i)=>`${i+1}가정`),count:12,order:[],draws:[],pending:null,rej:[]};
+const AK='party.anabada.v4';
+const AN_DEFAULT=['원희상 가정','유찬희 가정','이경환 가정','이은철 가정','임재명 가정','조형준 가정'];
+let an=load(AK)||{names:AN_DEFAULT.slice(),count:12,order:[],draws:[],pending:null,rej:[]};
 let anBusy=false;
 const BX=[['#c8102e','#f4b400'],['#22408f','#fff'],['#0b5a43','#ff8fa3'],['#f4b400','#c8102e'],['#ff8fa3','#22408f'],['#7a3fb0','#f4b400'],['#e85d04','#fff'],['#2a9d8f','#fff'],['#6d4c41','#f4b400'],['#1d3557','#e63946']];
 const anSave=()=>save(AK,an);
