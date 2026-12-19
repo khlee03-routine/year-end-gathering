@@ -154,6 +154,18 @@ body{padding-bottom:64px}
 #bgm-box iframe{width:100%;height:100%;border:0;display:block}
 #bgm-btn{background:#1d1714;color:#fff;border-radius:99px;font-size:17px;min-height:44px;padding:8px 18px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 #bgm.on #bgm-btn{background:var(--red)}
+.topic{max-width:900px;margin:0 auto 26px;background:#fff1e8;color:#5a2508;border-radius:22px;padding:22px;text-align:center;font-family:var(--disp);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 10px}
+.topic span{flex-basis:100%;font-size:18px;color:#b4501f}
+.topic b{font-weight:400;font-size:clamp(28px,5vw,44px);color:#d9622b}
+.topic i{font-style:normal;font-size:24px}
+.nc .b{background:#d9622b repeating-linear-gradient(-45deg,transparent 0 10px,rgba(255,255,255,.08) 10px 20px)}
+.nc .b b{font-family:var(--disp);font-weight:400;font-size:clamp(40px,8vw,64px);color:#fff}
+.nc .f{font-family:var(--disp);font-weight:400;font-size:clamp(20px,3.4vw,28px);flex-direction:column;gap:6px;display:flex;align-items:center;justify-content:center;word-break:keep-all;text-align:center}
+.nc .f small{font-size:15px;color:#b4501f}
+.nc.hot{transform:translateY(-8px);box-shadow:0 0 0 5px var(--gold);border-radius:16px}
+.share-name{font-family:var(--disp);text-align:center}
+.share-name .who{font-size:clamp(48px,10vw,84px);color:#d9622b;line-height:1.1}
+.share-name .tp{font-size:24px;margin-top:16px;color:var(--ink)}
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(10,6,4,.62);display:grid;place-items:center;padding:16px;z-index:50}
 #modal[hidden]{display:none}
@@ -197,6 +209,11 @@ body{padding-bottom:64px}
       <div><h2>축복송</h2><p>축복의 통로 — 다 함께 부르며 서로 축복해요</p></div>
       <svg viewBox="0 0 200 90" aria-hidden="true"><g fill="#fff"><circle cx="70" cy="68" r="13"/><circle cx="130" cy="58" r="13"/><path d="M79 68 V18 L139 8 V58 h-6 V20 L85 28 V68Z"/></g><path d="M0 86 Q50 74 100 84 T200 82 V90 H0Z" fill="#9bc46b"/></svg>
       <span class="play">노래 틀기</span>
+    </a>
+    <a class="card" href="#share" style="--c:#d9622b">
+      <div><h2>나눔</h2><p>2026년의 감사와 2027년의 기도제목 — 카드를 뒤집어 나눌 가정을 뽑아요</p></div>
+      <svg viewBox="0 0 200 90" aria-hidden="true"><g transform="rotate(-12 60 50)"><rect x="35" y="14" width="48" height="66" rx="7" fill="#fff" opacity=".4"/></g><rect x="76" y="10" width="48" height="70" rx="7" fill="#fff"/><path d="M100 58 C82 46 86 30 100 38 C114 30 118 46 100 58Z" fill="#d9622b"/><g transform="rotate(12 140 50)"><rect x="117" y="14" width="48" height="66" rx="7" fill="#fff" opacity=".4"/></g></svg>
+      <span class="play">시작하기</span>
     </a>
     <a class="card" href="#verse" style="--c:var(--blue)">
       <div><h2>말씀 뽑기</h2><p>카드 한 장을 골라 오늘 내게 주시는 성경 말씀을 받아요</p></div>
@@ -274,6 +291,18 @@ body{padding-bottom:64px}
 </section>
 <div id="bgm"><div id="bgm-box"><div id="bgm-yt"></div></div><div class="row" style="gap:6px"><button type="button" id="bgm-btn">♪ BGM 켜기</button><button type="button" id="bgm-show" hidden>화면 보기</button></div></div>
 <div id="player" hidden><div id="p-frame"></div><button type="button" id="p-close" aria-label="닫기">닫기 ✕</button></div>
+
+<!-- SHARE -->
+<section class="view" id="v-share">
+  <div class="vh" style="--c:#d9622b"><div class="wrap"><a href="#">← 처음으로</a><h2>나눔</h2><p>카드를 한 장 고르거나, 무작위 뽑기를 눌러 나눌 가정을 정해요</p></div></div>
+  <div class="stage">
+    <div class="topic"><span>나눔 주제</span><b>2026년의 감사</b><i>와</i><b>2027년의 기도제목</b></div>
+    <div class="deck" id="n-deck"></div>
+    <div class="ctl" style="margin-top:26px"><button type="button" class="go main" id="n-pick">무작위로 한 가정 뽑기</button><button type="button" id="n-reset">처음부터 다시</button></div>
+    <p class="hint" id="n-hint"></p>
+    <div class="panel" style="margin-top:20px;max-width:900px;margin-inline:auto"><h3>나눔 순서</h3><div class="hist" id="n-order"><span class="small">아직 없어요</span></div></div>
+  </div>
+</section>
 
 <!-- VERSE -->
 <section class="view" id="v-verse">
@@ -377,7 +406,7 @@ function Wheel(host,o){
 }
 
 /* ---------- router ---------- */
-const views=['home','anabada','gift','coin','verse','song'];
+const views=['home','anabada','gift','coin','verse','song','share'];
 function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'home';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));closeModal();scrollTo(0,0)}
 addEventListener('hashchange',route);
 
@@ -559,6 +588,31 @@ $('#v-deck').addEventListener('click',async e=>{const c=e.target.closest('.vc');
   await sleep(reduce?0:650);vShow(i)});
 $('#v-shuffle').addEventListener('click',()=>{tick();vDeal()});
 vDeal();
+
+/* ---------- 나눔 ---------- */
+let nz={map:[],picked:[]},nzBusy=false;
+const nzNames=()=>an.names.map((x,i)=>String(x).trim()||`${i+1}가정`);
+function nzDeal(){const m=nzNames().map((_,i)=>i);for(let i=m.length-1;i>0;i--){const j=rnd(i+1);[m[i],m[j]]=[m[j],m[i]]}nz={map:m,picked:[]};nzRender()}
+function nzRender(){const N=nzNames();if(nz.map.length!==N.length)return nzDeal();
+  $('#n-deck').innerHTML=nz.map.map((f,i)=>{const k=nz.picked.indexOf(i);return `<button type="button" class="vc nc${k>=0?' flip':''}" data-i="${i}" aria-label="나눔 카드 ${i+1}"><span class="b"><b>?</b></span><span class="f">${k>=0?`<small>${k+1}번째 나눔</small>${esc(N[f])}`:''}</span></button>`}).join('');
+  const left=N.length-nz.picked.length;
+  $('#n-pick').disabled=!left;
+  $('#n-hint').textContent=left?`남은 가정 ${left}곳`:'모든 가정이 나눔을 마쳤어요. 감사합니다!';
+  $('#n-order').innerHTML=nz.picked.length?nz.picked.map((i,k)=>`<span>${k+1}. ${esc(N[nz.map[i]])}</span>`).join(''):'<span class="small">아직 없어요</span>';
+}
+function nzFlip(i){const N=nzNames();nz.picked.push(i);const k=nz.picked.length;const c=document.querySelector(`.nc[data-i="${i}"]`);
+  c.querySelector('.f').innerHTML=`<small>${k}번째 나눔</small>${esc(N[nz.map[i]])}`;c.classList.remove('hot');c.classList.add('flip');
+  au();fanfare();setTimeout(()=>{confetti(110);openModal(`<div class="share-name"><div class="small">${k}번째 나눔</div><div class="who">${esc(N[nz.map[i]])}</div><div class="tp">2026년의 감사와<br>2027년의 기도제목</div></div>`,[{t:'닫기',cls:'go'}]);nzRender()},reduce?0:650)}
+$('#n-deck').addEventListener('click',e=>{const c=e.target.closest('.nc');if(!c||nzBusy)return;const i=+c.dataset.i;if(nz.picked.includes(i))return;nzFlip(i)});
+$('#n-pick').addEventListener('click',async()=>{if(nzBusy)return;const rem=nz.map.map((_,i)=>i).filter(i=>!nz.picked.includes(i));if(!rem.length)return;nzBusy=true;au();
+  const target=rem[rnd(rem.length)],el=i=>document.querySelector(`.nc[data-i="${i}"]`);
+  const L=rem.length>1?(reduce?3:16+rnd(8)):1,pw=1.8+Math.random()*1.2,mx=300+Math.random()*300;let prev=-1;
+  for(let k=0;k<L;k++){let c=k===L-1?target:rem[rnd(rem.length)];if(k<L-1&&rem.length>1)while(c===prev)c=rem[rnd(rem.length)];
+    if(prev>=0)el(prev).classList.remove('hot');el(c).classList.add('hot');tick();prev=c;await sleep(50+Math.pow(k/L,pw)*mx)}
+  await sleep(300+Math.random()*400);nzFlip(target);nzBusy=false});
+$('#n-reset').addEventListener('click',e=>{if(nzBusy)return;const b=e.currentTarget;if(b.dataset.arm){delete b.dataset.arm;b.textContent='처음부터 다시';nzDeal();return}b.dataset.arm=1;b.textContent='정말요? 한 번 더 누르면 다시 섞기';setTimeout(()=>{delete b.dataset.arm;b.textContent='처음부터 다시'},3500)});
+addEventListener('hashchange',()=>{if(location.hash==='#share')nzRender()});
+nzDeal();
 
 /* ---------- 축복송 ---------- */
 const player=$('#player');
