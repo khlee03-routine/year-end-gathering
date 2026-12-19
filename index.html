@@ -147,8 +147,10 @@ th{font-weight:400;color:var(--mute);font-size:15px}
 #p-close{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.18);color:#fff;font-size:18px;min-height:44px;opacity:.6}
 #p-close:hover,#p-close:focus-visible{opacity:1}
 #bgm{position:fixed;left:12px;bottom:12px;z-index:40;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-#bgm-box{width:180px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35);background:#000;display:none}
-#bgm.on #bgm-box{display:block}
+#bgm-box{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
+#bgm.show #bgm-box{position:static;width:200px;height:113px;opacity:1;pointer-events:auto;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.35);background:#000}
+#bgm-show{background:rgba(29,23,20,.75);color:#fff;border-radius:99px;font-size:15px;min-height:44px;padding:6px 14px}
+body{padding-bottom:64px}
 #bgm-box iframe{width:100%;height:100%;border:0;display:block}
 #bgm-btn{background:#1d1714;color:#fff;border-radius:99px;font-size:17px;min-height:44px;padding:8px 18px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 #bgm.on #bgm-btn{background:var(--red)}
@@ -270,7 +272,7 @@ th{font-weight:400;color:var(--mute);font-size:15px}
     <p class="small" style="margin-top:14px">재생이 안 되면 <a href="https://youtu.be/nL6fSiWjvY0" target="_blank" rel="noopener">YouTube에서 열기</a></p>
   </div>
 </section>
-<div id="bgm"><div id="bgm-box"><div id="bgm-yt"></div></div><button type="button" id="bgm-btn">♪ BGM 켜기</button></div>
+<div id="bgm"><div id="bgm-box"><div id="bgm-yt"></div></div><div class="row" style="gap:6px"><button type="button" id="bgm-btn">♪ BGM 켜기</button><button type="button" id="bgm-show" hidden>화면 보기</button></div></div>
 <div id="player" hidden><div id="p-frame"></div><button type="button" id="p-close" aria-label="닫기">닫기 ✕</button></div>
 
 <!-- VERSE -->
@@ -571,9 +573,10 @@ function bgmMake(){if(bgmP||!(window.YT&&YT.Player))return;
     events:{onReady:e=>{bgmReady=true;noCC();e.target.setVolume(70);if(bgmWant)e.target.playVideo();else e.target.pauseVideo()},
       onStateChange:e=>{if(e.data===1)noCC();if(e.data===0){e.target.seekTo(0);e.target.playVideo()}},
       onApiChange:noCC}})}
-function bgmSet(on){bgmWant=on;$('#bgm').classList.toggle('on',on);$('#bgm-btn').textContent=on?'♪ BGM 끄기':'♪ BGM 켜기';
+function bgmSet(on){bgmWant=on;$('#bgm').classList.toggle('on',on);$('#bgm-show').hidden=!on;if(!on){$('#bgm').classList.remove('show');$('#bgm-show').textContent='화면 보기'}$('#bgm-btn').textContent=on?'♪ BGM 끄기':'♪ BGM 켜기';
   if(on){if(bgmReady)bgmP.playVideo();else bgmMake()}else if(bgmReady)bgmP.pauseVideo()}
 $('#bgm-btn').addEventListener('click',()=>bgmSet(!bgmWant));
+$('#bgm-show').addEventListener('click',()=>{const on=$('#bgm').classList.toggle('show');$('#bgm-show').textContent=on?'화면 숨기기':'화면 보기'});
 
 function songOpen(){bgmResume=bgmWant;if(bgmWant)bgmSet(false);
   $('#p-frame').innerHTML='<iframe src="https://www.youtube.com/embed/nL6fSiWjvY0?autoplay=1&rel=0&playsinline=0&modestbranding=1" title="축복의 통로" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
