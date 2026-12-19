@@ -146,6 +146,12 @@ th{font-weight:400;color:var(--mute);font-size:15px}
 #p-frame,#p-frame iframe{width:100%;height:100%;border:0;display:block}
 #p-close{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.18);color:#fff;font-size:18px;min-height:44px;opacity:.6}
 #p-close:hover,#p-close:focus-visible{opacity:1}
+#bgm{position:fixed;left:12px;bottom:12px;z-index:40;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#bgm-box{width:180px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35);background:#000;display:none}
+#bgm.on #bgm-box{display:block}
+#bgm-box iframe{width:100%;height:100%;border:0;display:block}
+#bgm-btn{background:#1d1714;color:#fff;border-radius:99px;font-size:17px;min-height:44px;padding:8px 18px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+#bgm.on #bgm-btn{background:var(--red)}
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(10,6,4,.62);display:grid;place-items:center;padding:16px;z-index:50}
 #modal[hidden]{display:none}
@@ -264,6 +270,7 @@ th{font-weight:400;color:var(--mute);font-size:15px}
     <p class="small" style="margin-top:14px">재생이 안 되면 <a href="https://youtu.be/nL6fSiWjvY0" target="_blank" rel="noopener">YouTube에서 열기</a></p>
   </div>
 </section>
+<div id="bgm"><div id="bgm-box"><div id="bgm-yt"></div></div><button type="button" id="bgm-btn">♪ BGM 켜기</button></div>
 <div id="player" hidden><div id="p-frame"></div><button type="button" id="p-close" aria-label="닫기">닫기 ✕</button></div>
 
 <!-- VERSE -->
@@ -552,13 +559,28 @@ vDeal();
 
 /* ---------- 축복송 ---------- */
 const player=$('#player');
-function songOpen(){
+/* BGM */
+const BGM_ID='jw47ANVkMTs';
+let bgmP=null,bgmReady=false,bgmWant=false,bgmResume=false;
+(function(){const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.async=true;document.head.appendChild(sc)})();
+window.onYouTubeIframeAPIReady=()=>{if(bgmWant)bgmMake()};
+function noCC(){if(!bgmP)return;try{bgmP.unloadModule('captions')}catch(e){}try{bgmP.unloadModule('cc')}catch(e){}try{bgmP.setOption('captions','track',{})}catch(e){}}
+function bgmMake(){if(bgmP||!(window.YT&&YT.Player))return;
+  bgmP=new YT.Player('bgm-yt',{videoId:BGM_ID,playerVars:{autoplay:1,cc_load_policy:0,iv_load_policy:3,rel:0,playsinline:1,fs:0,loop:1,playlist:BGM_ID},
+    events:{onReady:e=>{bgmReady=true;noCC();e.target.setVolume(70);if(bgmWant)e.target.playVideo();else e.target.pauseVideo()},
+      onStateChange:e=>{if(e.data===1)noCC();if(e.data===0){e.target.seekTo(0);e.target.playVideo()}},
+      onApiChange:noCC}})}
+function bgmSet(on){bgmWant=on;$('#bgm').classList.toggle('on',on);$('#bgm-btn').textContent=on?'♪ BGM 끄기':'♪ BGM 켜기';
+  if(on){if(bgmReady)bgmP.playVideo();else bgmMake()}else if(bgmReady)bgmP.pauseVideo()}
+$('#bgm-btn').addEventListener('click',()=>bgmSet(!bgmWant));
+
+function songOpen(){bgmResume=bgmWant;if(bgmWant)bgmSet(false);
   $('#p-frame').innerHTML='<iframe src="https://www.youtube.com/embed/nL6fSiWjvY0?autoplay=1&rel=0&playsinline=0&modestbranding=1" title="축복의 통로" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
   player.hidden=false;
   const fs=player.requestFullscreen||player.webkitRequestFullscreen;
   if(fs){try{const r=fs.call(player);r&&r.catch&&r.catch(()=>{})}catch(e){}}
 }
-function songClose(){player.hidden=true;$('#p-frame').innerHTML='';const ex=document.exitFullscreen||document.webkitExitFullscreen;if((document.fullscreenElement||document.webkitFullscreenElement)&&ex)ex.call(document)}
+function songClose(){player.hidden=true;if(bgmResume){bgmResume=false;bgmSet(true)}$('#p-frame').innerHTML='';const ex=document.exitFullscreen||document.webkitExitFullscreen;if((document.fullscreenElement||document.webkitFullscreenElement)&&ex)ex.call(document)}
 $('#s-play').addEventListener('click',songOpen);
 $('#p-close').addEventListener('click',songClose);
 const fsc=()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&!player.hidden)songClose()};
